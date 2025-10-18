@@ -1,11 +1,12 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
-import openai, os
+from openai import OpenAI
+import os
 
 app = FastAPI()
 
-# 🔑 Put your OpenAI API key here or in Replit Secrets
-openai.api_key = os.getenv("OPENAI_API_KEY")
+# 🔑 Initialize OpenAI client
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 @app.get("/", response_class=HTMLResponse)
 def home():
@@ -42,8 +43,8 @@ async def generate(request: Request):
     data = await request.json()
     prompt = data["prompt"]
 
-    response = openai.ChatCompletion.create(
-        model="gpt-4o-mini",  # or gpt-5 if available
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
         messages=[
             {"role": "system", "content": "You are an expert web designer who writes clean HTML and CSS."},
             {"role": "user", "content": f"Create a simple, modern responsive one-page website for: {prompt}"}
